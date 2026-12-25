@@ -17,7 +17,9 @@ function pane(g, x, y, w, h, o = {}) {
   for (let i = 1; i < ny; i++) g.fine.box(x, y + h * i / ny - .03, .09, w, .06, .05, fr, { sn: 0, only: 'ft' });
   if (o.sill !== 0) { g.fine.box(x, y - .2, .12, w + .34, .1, .26, o.sillc || '#cfc9bd', { sn: 0, only: 'flr' }); g.fine.box(x, y - .1, .13, w + .28, .1, .22, SNOWC, { only: 'flrt' }); }
 }
+const HOUSES = []; let doorKind = null;                            // every front door on a house is noted here as it's hung
 function door(g, x, y, w, h, c, o = {}) {
+  if (doorKind) { const p = g.world(x, 0, .1); HOUSES.push({ x: p[0], z: p[2], ry: Math.atan2(g.t[4], g.t[3]), k: doorKind }); }
   g.box(x, y, .04, w + .34, h + .24, .1, o.sur || '#d9d2c4', { sn: 0, only: 'flrt' });
   g.box(x, y, .08, w, h, .08, c, { L: L.wood, sn: 0, only: 'f' });
   if (o.glass !== 0) g.box(x, y + h * .56, .1, w * .5, h * .3, .06, '#ffd48c', { em: 1.2, sn: 0, only: 'f' });
@@ -101,10 +103,12 @@ bar(.42, 'Building 1,300 houses…'); await tick();
 for (const q of D_HOMES.split(';')) { const v = q.split(','); homes.push([+v[0], +v[1], +v[2], +v[3], v[4] / 100, v[5]]); }
 const footprint = (x, z, w, d, r, m = .6) => { const n = Math.max(1, Math.round(Math.max(w, d) / Math.min(w, d))), a = Math.min(w, d) / 2 + m, cr = Math.cos(r), sr = Math.sin(r); for (let i = 0; i < n; i++) { const t = ((i + .5) / n - .5) * Math.max(w, d), lx = w >= d ? t : 0, lz = w >= d ? 0 : t; taken.push([x + lx * cr + lz * sr, z - lx * sr + lz * cr, a]); } };
 for (const [x, z, w, d, r] of homes) footprint(x, z, w, d, r);
+// a few houses are built so tight to a neighbour or the edge of the map that nobody could reach the front door, so they get one at the side too
+const SIDE_DOOR = new Set('10,-391 -475,209 33,-90 -350,243 55,-51 248,-405 -475,383 -321,38 289,-474 -478,-68 350,-689 -85,171 -37,-198 180,-725 186,-726 -246,-122 -354,-717 -359,-718 -364,-719 7,-351 15,-345 11,-348'.split(' '));
 function place([x, z, w, d, ry, k]) {
   const cr = Math.cos(ry), sr = Math.sin(ry), at = (lx, lz) => [x + lx * cr + lz * sr, z - lx * sr + lz * cr], hAt = (a, b) => { const p = at(a, b); return H(p[0], p[1]); };
   let hi = -1e9, lo = 1e9; for (const [a, c] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]]) { const h = hAt(a * w / 2, c * d / 2); hi = Math.max(hi, h); lo = Math.min(lo, h); }
-  const y = Math.max(lo + (hi - lo) * .6, hAt(0, d / 2 + .4) - .12), g = tile(x, z); g.push(x, y, z, ry); home(g, k, w, d);
+  const y = Math.max(lo + (hi - lo) * .6, hAt(0, d / 2 + .4) - .12), g = tile(x, z); g.push(x, y, z, ry); doorKind = k === 'h' || k === 'g' ? null : k; home(g, k, w, d); if (SIDE_DOOR.has(`${Math.round(x)},${Math.round(z)}`)) onWall(g, 'r', w, d, wd => door(g, Math.round(wd / 5) > 1 ? 0 : 1.3, .3, .95, 2, '#2f7a55', { wreath: 1 })); doorKind = null;
   spill(g, 0, d / 2 + 1.5, 7.5, k === 'g' ? .05 : .32); if (k !== 'g') spill(g, 0, -d / 2 - 1, 5, .12);
   const f = at(0, d / 2); let own = null, od = 18; for (const r of roadsAt(f[0], f[1])) { const n = r.path.near(f[0], f[1], 18); if (n && n.d < od) { od = n.d; own = [r, n]; } }
   if (own && k !== 'g') {

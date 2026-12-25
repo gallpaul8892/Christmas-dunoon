@@ -65,20 +65,24 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #banner.on{opacity:1;transform:none}
 #banner h2{font-size:clamp(34px,8.5vw,56px);color:var(--snow)}
 #banner p{margin:6px auto 0;max-width:44ch;font-weight:700;font-size:15.5px;line-height:1.35}
-#act{position:absolute;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);background:var(--gold);color:#3a1204;border-radius:16px;padding:14px 22px;font-size:17px;box-shadow:0 4px 0 #b97d1f,0 8px 26px #0007;white-space:nowrap}
+#act{position:absolute;left:50%;bottom:calc(206px + var(--sb));transform:translateX(-50%);background:var(--gold);color:#3a1204;border-radius:16px;padding:14px 22px;font-size:17px;box-shadow:0 4px 0 #b97d1f,0 8px 26px #0007;white-space:nowrap}
 #act:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #b97d1f}
 #pads{position:absolute;right:calc(18px + var(--sr));bottom:calc(26px + var(--sb));display:grid;gap:12px;grid-template-columns:auto auto;align-items:end}
 .pad{width:66px;height:66px;border-radius:50%;background:#1b1a4bb8;display:grid;place-items:center;border:2px solid #ffffff4d}
 .pad:active{background:var(--claret)}
 #jump{width:78px;height:78px}
+#run{grid-column:2;justify-self:center;align-content:center;gap:1px;font-size:13px;line-height:1;color:var(--snow)}
+#run[aria-pressed=true]{background:var(--gold);color:#3a1204;border-color:#fff3dc}
 #stick{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid #ffffff59;background:#1b1a4b52;left:calc(26px + var(--sl));bottom:calc(30px + var(--sb))}
 #stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#eef3ffd9}
 .keys #stick,.keys #pads{display:none}
 .keys #act{bottom:calc(60px + var(--sb))}
 .keys #toast{bottom:calc(132px + var(--sb))}
-#toast{position:absolute;left:50%;bottom:calc(224px + var(--sb));transform:translateX(-50%);width:max-content;background:var(--claret);border-radius:14px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .3s;text-align:center;max-width:88vw}
+#toast{position:absolute;left:50%;bottom:calc(276px + var(--sb));transform:translateX(-50%);width:max-content;background:var(--claret);border-radius:14px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .3s;text-align:center;max-width:88vw}
 #toast.on{opacity:1}
-@media (max-height:480px){#banner{top:calc(52px + var(--st))}#act{bottom:calc(30px + var(--sb))}#toast{bottom:calc(98px + var(--sb))}#stick{width:104px;height:104px;left:calc(18px + var(--sl));bottom:calc(16px + var(--sb))}#pads{bottom:calc(16px + var(--sb))}}
+@media (max-height:480px){#banner{top:calc(52px + var(--st))}#act{bottom:calc(104px + var(--sb))}#toast{bottom:calc(168px + var(--sb))}.keys #act{bottom:calc(30px + var(--sb))}.keys #toast{bottom:calc(98px + var(--sb))}#pads{grid-template-columns:repeat(3,auto)}#run{grid-column:auto}#stick{width:104px;height:104px;left:calc(18px + var(--sl));bottom:calc(16px + var(--sb))}#pads{bottom:calc(16px + var(--sb))}}
+@media (max-width:384px){#tools{gap:6px}#tools .ico{width:42px;height:44px}.chip{gap:7px;padding:9px 10px}}
+@media (max-width:350px){#dist{display:none!important}}
 </style>
 <div id="hud" aria-live="polite">
   <div id="top">
@@ -88,6 +92,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <svg id="arrow" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6.500 17L10 14.200 3.500 18z" fill="#ffc862"/></svg><span id="dist"></span>
     </div>
     <div id="tools">
+      <button class="ico" id="btrav" aria-label="Fast travel"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff3dc" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M13 2v2.500M13 11v2M13 19.500V24M9.500 24h7"/><path d="M4.500 4.500h13l4 3.250-4 3.250h-13z" fill="#ffc862" stroke="#ffc862"/><path d="M21.500 13h-13l-4 3.250 4 3.250h13z"/></svg></button>
       <button class="ico" id="bmap" aria-label="Open map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2.500 6 2.500 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.500"/></svg></button>
       <button class="ico" id="bset" aria-label="Open settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg></button>
     </div>
@@ -97,6 +102,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button id="act" hidden></button>
   <div id="stick"><i></i></div>
   <div id="pads">
+    <button class="pad" id="run" aria-pressed="false"><svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="19.500" cy="4.500" r="2.900" fill="currentColor" stroke="none"/><path d="M9.500 9.500l5.500-1.500 3 2-3.500 6 4.500 3.500-1 6.500M14 16.500l-2.500 4.500-6 .5M18 10.500l2.500 3 4.500-.5M2 10h4M1 15h5"/></svg>Run</button>
     <button class="pad" id="ball" aria-label="Throw a snowball"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="19" cy="13" r="9" fill="#eef3ff"/><path d="M12.500 17a8.500 8.500 0 0 0 13 1.500A9 9 0 0 1 12.500 17z" fill="#aab6ea"/><path d="M3 27l6-5M4 20l4-3M10 29l4-4" stroke="#eef3ff" stroke-width="2.200" stroke-linecap="round"/></svg></button>
     <button class="pad" id="jump" aria-label="Jump"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#eef3ff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V7M7 15l9-9 9 9"/></svg></button>
   </div>
@@ -132,6 +138,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{background:#12113a;border-radius:10px;padding:11px 14px;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#3a1204}
+#trav .list{flex:1;min-height:0;overflow:auto;touch-action:pan-y;display:grid;gap:9px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));grid-auto-rows:max-content;align-content:start;padding:3px}
+#trav .list button{display:grid;grid-template-columns:1fr auto;gap:3px 12px;text-align:left;background:var(--night2);border-radius:16px;padding:13px 16px;min-height:60px;align-content:center;touch-action:pan-y}
+#trav .list button:active{background:var(--claret)}
+#trav .list b{font-size:17px}
+#trav .list i{font-style:normal;font-weight:700;font-size:14px;color:var(--gold);white-space:nowrap;align-self:center}
+#trav .list span{grid-column:1/-1;font-weight:500;font-size:14px;line-height:1.35;color:#d5d8ff}
+#trav .list button[aria-disabled=true]{background:#232159;cursor:default}
 .sw{width:44px;height:44px;border-radius:50%!important;padding:0!important;border:4px solid #12113a}
 .sw[aria-pressed=true]{border-color:var(--gold)}
 #set p{margin:0;color:#d5d8ff}
@@ -143,7 +156,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <section class="sheet" id="map" hidden>
   <header><h2>Dunoon</h2><button class="close" id="mapx">Close</button></header>
   <div id="mapwrap"><div id="mapin"></div></div>
-  <div id="mapfoot"><p></p><div hidden><button class="alt" id="guide">Point me there</button><button id="hop">Take me there</button></div></div>
+  <div id="mapfoot"><p></p><div hidden><button class="alt" id="guide">Point me there</button><button id="hop">Travel there</button></div></div>
+</section>
+<section class="sheet" id="trav" hidden>
+  <header><h2>Fast travel</h2><button class="close" id="travx">Close</button></header>
+  <div class="list"></div>
 </section>
 <section class="sheet" id="set" hidden>
   <header><h2>Settings</h2><button class="close" id="setx">Close</button></header>

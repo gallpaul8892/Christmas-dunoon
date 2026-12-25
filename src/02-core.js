@@ -30,7 +30,7 @@ const store = {
   get() { try { return JSON.parse(localStorage.getItem('dunoon-xmas-1')) || {}; } catch (e) { return {}; } },
   set(o) { try { localStorage.setItem('dunoon-xmas-1', JSON.stringify(o)); } catch (e) { } }
 };
-const S = Object.assign({ got: [], seen: [], done: false, music: 1, sfx: 1, q: 'auto', look: 1, coat: 0, pos: null }, store.get());
+const S = Object.assign({ got: [], seen: [], done: false, music: 1, sfx: 1, q: 'auto', look: 1, coat: 0, run: 0, tip: 0, homes: {}, dry: 0, pos: null }, store.get());
 let saveT = 0;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => store.set(S), 250); };
 

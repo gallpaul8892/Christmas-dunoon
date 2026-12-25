@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Dunoon: The Night Before Christmas</title>
+<meta name="claude:search" content="A 3D cartoon open-world game set in a snowy Dunoon, Argyll, at dusk on Christmas Eve. Walk the real streets and shorefront, go out along the Victorian pier, step inside Castle House Museum, the Queen's Hall, St John's Church and the Lorne, sledge down Castle Hill, toss a caber at the stadium and find twelve lost presents for the town tree while Santa and his reindeer fly over every minute. Plays with touch, or keyboard and mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1a4b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Grenze+Gotisch:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#1b1a4b;--night2:#2a2868;--cream:#fff3dc;--gold:#ffc862;--claret:#0d6270;--claret2:#08444f;--snow:#eef3ff;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font:500 16px/1.45 Figtree,system-ui,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+h1,h2,.gothic{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:.95;margin:0;letter-spacing:.005em}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.big{background:var(--claret);color:var(--cream);border-radius:14px;padding:15px 28px;font-size:18px;box-shadow:0 4px 0 var(--claret2),0 10px 30px #0006}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--claret2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D view of snowy Dunoon"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(34px + var(--st)) calc(24px + var(--sr)) calc(26px + var(--sb)) calc(24px + var(--sl));background:radial-gradient(120% 60% at 0 0,#1b1a4bf2,#1b1a4b00 70%),linear-gradient(#1b1a4b00 55%,#1b1a4bf0);transition:opacity .7s;z-index:20}
+#title.solid{background:var(--night)}
+#title h1{font-size:clamp(68px,17vw,148px);color:var(--snow);text-shadow:0 3px 0 #3d3a8c,0 14px 44px #0009;margin-left:-3px}
+#title p.sub{font-size:clamp(20px,4.6vw,30px);margin:8px 0 0;color:var(--gold);font-weight:700;line-height:1.2;text-shadow:0 1px 10px #15134a,0 0 3px #15134a}
+#foot{display:flex;flex-direction:column;gap:14px;align-items:flex-start;max-width:560px}
+#bar{width:min(320px,80vw);height:10px;border-radius:9px;background:#ffffff2e;overflow:hidden}
+#bar i{display:block;height:100%;width:4%;background:var(--gold);border-radius:9px;transition:width .25s}
+#loadtxt{font-weight:700}
+#startrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.quiet{padding:14px 16px;border-radius:14px;background:#1b1a4bb3}
+.hint{margin:0;color:#e2e3ff;font-size:15px;max-width:46ch}
+.credit{margin:0;font-size:13px;color:#c3c6f3}
+.credit a{color:inherit}
+</style>
+<section id="title" class="solid">
+  <header><h1>Dunoon</h1><p class="sub">The night before Christmas</p></header>
+  <div id="foot">
+    <div id="loading"><div id="loadtxt">Laying the snow…</div><div id="bar" style="margin-top:8px"><i></i></div></div>
+    <div id="startrow" hidden><button class="big" id="start">Start walking</button><button class="quiet" id="fresh" hidden>Start again</button></div>
+    <p class="hint" id="howto" hidden></p>
+    <p class="credit">Streets, houses and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap data, © OpenStreetMap contributors</a>. Heights from Copernicus data. Shrunk a bit for walking.</p>
+  </div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .5s}
+#hud.on{opacity:1}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:calc(12px + var(--st));left:calc(12px + var(--sl));right:calc(12px + var(--sr));display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.chip{display:flex;align-items:center;gap:9px;background:#1b1a4bcc;border-radius:14px;padding:9px 13px;font-weight:700;min-height:44px}
+.chip svg{flex:none}
+#dist{font-weight:500;color:#d5d8ff;font-size:14px;white-space:nowrap}
+#arrow{transition:transform .1s linear}
+#tools{display:flex;gap:8px}
+.ico{width:46px;height:46px;border-radius:14px;background:#1b1a4bcc;display:grid;place-items:center}
+#banner{position:absolute;top:calc(76px + var(--st));left:0;right:0;text-align:center;padding:0 18px;opacity:0;transform:translateY(-8px);transition:opacity .5s,transform .5s;text-shadow:0 2px 14px #0b0a30,0 0 3px #0b0a30}
+#banner.on{opacity:1;transform:none}
+#banner h2{font-size:clamp(34px,8.5vw,56px);color:var(--snow)}
+#banner p{margin:6px auto 0;max-width:44ch;font-weight:700;font-size:15.5px;line-height:1.35}
+#act{position:absolute;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);background:var(--gold);color:#3a1204;border-radius:16px;padding:14px 22px;font-size:17px;box-shadow:0 4px 0 #b97d1f,0 8px 26px #0007;white-space:nowrap}
+#act:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #b97d1f}
+#pads{position:absolute;right:calc(18px + var(--sr));bottom:calc(26px + var(--sb));display:grid;gap:12px;grid-template-columns:auto auto;align-items:end}
+.pad{width:66px;height:66px;border-radius:50%;background:#1b1a4bb8;display:grid;place-items:center;border:2px solid #ffffff4d}
+.pad:active{background:var(--claret)}
+#jump{width:78px;height:78px}
+#stick{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid #ffffff59;background:#1b1a4b52;left:calc(26px + var(--sl));bottom:calc(30px + var(--sb))}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#eef3ffd9}
+.keys #stick,.keys #pads{display:none}
+.keys #act{bottom:calc(60px + var(--sb))}
+.keys #toast{bottom:calc(132px + var(--sb))}
+#toast{position:absolute;left:50%;bottom:calc(224px + var(--sb));transform:translateX(-50%);width:max-content;background:var(--claret);border-radius:14px;padding:10px 18px;font-weight:700;opacity:0;transition:opacity .3s;text-align:center;max-width:88vw}
+#toast.on{opacity:1}
+@media (max-height:480px){#banner{top:calc(52px + var(--st))}#act{bottom:calc(30px + var(--sb))}#toast{bottom:calc(98px + var(--sb))}#stick{width:104px;height:104px;left:calc(18px + var(--sl));bottom:calc(16px + var(--sb))}#pads{bottom:calc(16px + var(--sb))}}
+</style>
+<div id="hud" aria-live="polite">
+  <div id="top">
+    <div class="chip" id="count" role="status">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="#d8365c"/><rect x="2" y="6.500" width="20" height="4.500" rx="1.500" fill="#f0567a"/><path d="M10.500 6.500h3V21h-3z" fill="#ffc862"/><path d="M12 6.500C8 6.500 6.500 2 9.200 2 11 2 12 4.500 12 6.500c0-2 1-4.500 2.800-4.500C17.500 2 16 6.500 12 6.500z" fill="#ffc862"/></svg>
+      <span id="num">0 of 12</span>
+      <svg id="arrow" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6.500 17L10 14.200 3.500 18z" fill="#ffc862"/></svg><span id="dist"></span>
+    </div>
+    <div id="tools">
+      <button class="ico" id="bmap" aria-label="Open map"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2.500 6 2.500 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.500"/></svg></button>
+      <button class="ico" id="bset" aria-label="Open settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2.200" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg></button>
+    </div>
+  </div>
+  <div id="banner"><h2></h2><p></p></div>
+  <div id="toast"></div>
+  <button id="act" hidden></button>
+  <div id="stick"><i></i></div>
+  <div id="pads">
+    <button class="pad" id="ball" aria-label="Throw a snowball"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="19" cy="13" r="9" fill="#eef3ff"/><path d="M12.500 17a8.500 8.500 0 0 0 13 1.500A9 9 0 0 1 12.500 17z" fill="#aab6ea"/><path d="M3 27l6-5M4 20l4-3M10 29l4-4" stroke="#eef3ff" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+    <button class="pad" id="jump" aria-label="Jump"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#eef3ff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V7M7 15l9-9 9 9"/></svg></button>
+  </div>
+</div>
+
+<style>
+#talk{position:fixed;left:50%;bottom:calc(18px + var(--sb));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));background:var(--cream);color:#2a1530;border-radius:20px;padding:18px 20px 16px;z-index:12;box-shadow:0 14px 50px #0009}
+#talk b{display:block;font-family:"Grenze Gotisch",Georgia,serif;font-size:27px;line-height:1;color:var(--claret);margin-bottom:6px}
+#talk p{margin:0;font-size:17px}
+#opts{display:grid;gap:8px;margin-top:12px}
+#opts button{background:#efdcc0;border-radius:12px;padding:12px 14px;text-align:left;color:#2a1530;min-height:46px}
+#opts button.ok{background:#2f7d4f;color:#fff}#opts button.no{background:#c03a4e;color:#fff}
+#more{display:block;margin:12px 0 0 auto;background:var(--claret);color:var(--cream);border-radius:12px;padding:12px 20px}
+.sheet{position:fixed;inset:0;z-index:15;background:#12113af2;display:flex;flex-direction:column;padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sheet h2{font-size:38px;color:var(--snow)}
+.close{background:var(--claret);border-radius:12px;padding:12px 18px}
+#mapwrap{flex:1;min-height:0;overflow:auto;border-radius:18px;background:#dfe6fb;touch-action:pan-x pan-y;position:relative}
+#mapin{position:relative}
+#mapin canvas{display:block;width:100%;height:100%}
+#mapin button{position:absolute;transform:translate(-50%,-50%);padding:8px 11px;border-radius:12px;background:var(--night);color:var(--cream);font-size:14px;line-height:1.1;white-space:nowrap}
+#mapin button.seen{background:var(--claret)}
+#mapin button.pick{background:var(--gold);color:#3a1204}
+#me{position:absolute;width:22px;height:22px;margin:-11px;pointer-events:none}
+#mapfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;min-height:52px;flex-wrap:wrap}
+#mapfoot p{margin:0;flex:1 1 200px;font-size:15px}
+#mapfoot div{display:flex;gap:8px}
+#mapfoot button{background:var(--gold);color:#3a1204;border-radius:12px;padding:13px 16px}
+#mapfoot button.alt{background:var(--night2);color:var(--cream)}
+#set .rows{display:grid;gap:12px;max-width:560px;overflow:auto;touch-action:pan-y}
+#set .row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--night2);border-radius:16px;padding:12px 14px;flex-wrap:wrap}
+#set .row>span{font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#12113a;border-radius:10px;padding:11px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#3a1204}
+.sw{width:44px;height:44px;border-radius:50%!important;padding:0!important;border:4px solid #12113a}
+.sw[aria-pressed=true]{border-color:var(--gold)}
+#set p{margin:0;color:#d5d8ff}
+#fade{position:fixed;inset:0;background:#dfe6fb;opacity:0;pointer-events:none;transition:opacity .35s;z-index:10}
+#fade.on{opacity:1}
+</style>
+<div id="talk" hidden role="dialog" aria-live="assertive"><b></b><p></p><div id="opts"></div><button id="more">Next</button></div>
+<div id="fade"></div>
+<section class="sheet" id="map" hidden>
+  <header><h2>Dunoon</h2><button class="close" id="mapx">Close</button></header>
+  <div id="mapwrap"><div id="mapin"></div></div>
+  <div id="mapfoot"><p></p><div hidden><button class="alt" id="guide">Point me there</button><button id="hop">Take me there</button></div></div>
+</section>
+<section class="sheet" id="set" hidden>
+  <header><h2>Settings</h2><button class="close" id="setx">Close</button></header>
+  <div class="rows">
+    <div class="row"><span>Music</span><div class="seg" id="smus"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="row"><span>Sound effects</span><div class="seg" id="ssfx"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+    <div class="row"><span>Graphics</span><div class="seg" id="sq"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Light</button></div></div>
+    <div class="row"><span>Look speed</span><div class="seg" id="slook"><button data-v="0.7">Slow</button><button data-v="1">Normal</button><button data-v="1.5">Fast</button></div></div>
+    <div class="row"><span>Your coat</span><div class="seg" id="scoat"></div></div>
+    <p id="keyhelp"></p>
+  </div>
+</section>

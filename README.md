@@ -2,7 +2,7 @@
 
 A 3D cartoon open-world game set in a snowy Dunoon, Argyll, at dusk on Christmas Eve. It runs in the browser on phones and computers.
 
-**Play it:** https://gallpaul8892.github.io/christmas-dunoon/ (once GitHub Pages is switched on for this repo)
+**Play it:** https://gallpaul8892.github.io/Christmas-dunoon/ (once GitHub Pages is switched on for this repo)
 
 Walk the real streets and seafront, go out along the Victorian pier, and step inside Castle House Museum, the Queen's Hall, St John's Church and the Lorne. Sledge down Castle Hill, toss a caber at the stadium, and find the twelve presents that fell off Santa's sleigh. Santa flies over once a minute, and the ferry comes and goes all evening.
 
